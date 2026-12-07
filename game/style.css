@@ -1,0 +1,7 @@
+/* THE LAST TEN — floodlit night derby: dark stands, glowing grass, one gold accent. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #05080f; }
+body { font-family: system-ui, sans-serif; color: #eaf2ff; }
+#stage { max-width: 1280px; margin: 0 auto; padding: 12px; }
+#game { display: block; width: 100%; height: auto; border: 2px solid #1d2f4d; border-radius: 10px; background: #081020; }
+#help { font-size: 14px; line-height: 1.5; color: #cfe3ff; margin: 10px 4px 0; }

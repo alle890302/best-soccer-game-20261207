@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE LAST TEN — a cup-final soccer game</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <p id="help">THE LAST TEN — final 10 minutes, 1–1, under the floodlights. 5-a-side · 90-second match · stamina is the scoreboard: sprint to press, pass to recover, every pass builds MOMENTUM 0–100, a shot at 100% is unsaveable. WASD/arrows move · SHIFT sprint · SPACE pass · C shoot · CLICK pass that way · P pause · R restart at full time.</p>
+</main>
+<script type="module">
+import { createGame } from './game.js';
+createGame(document.getElementById('game'));
+</script>
+</body>
+</html>
