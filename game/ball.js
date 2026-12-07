@@ -13,6 +13,13 @@ export function makeBall(pitch) {
 }
 
 export function kickBall(ball, tx, ty, speed, lift) {
+  // The kicker no longer has the ball once it leaves the boot. Clear the flag
+  // HERE: takePossession only clears the CURRENT owner, and the ball is
+  // ownerless in flight — so a pass/shot otherwise leaves the passer flagged
+  // hasBall=true forever. Phantom "carriers" then dribble to the goal line
+  // and pile up there, and click-pass runs out of targets (mates are filtered
+  // by !hasBall), freezing the match with the ball stuck on the carrier.
+  if (ball.owner) ball.owner.hasBall = false;
   const dx = tx - ball.x, dy = ty - ball.y;
   const d = Math.hypot(dx, dy) || 1;
   ball.vx = (dx / d) * speed;

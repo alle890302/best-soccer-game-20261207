@@ -35,7 +35,10 @@ export function startPass(S, target, through) {
   const tx = target.x + team.attack * lead + target.vx * 0.18;
   const ty = target.y + target.vy * 0.18;
   kickBall(S.ball, tx, ty, 460, 0);
-  S.passFlight = { target, through: !!through, from: carrier, t: 0 };
+  // Grace window: remember where the pass left the foot. The interception check
+  // must not fire while the ball is still at the carrier's feet, where the two
+  // pressers glue to him — a pass has to be allowed to leave the foot first.
+  S.passFlight = { target, through: !!through, from: carrier, t: 0, x0: S.ball.x, y0: S.ball.y };
   S.stats.passesAtt++;
   return true;
 }
@@ -48,16 +51,23 @@ export function updatePass(S, dt) {
   const b = S.ball;
   const dTarget = Math.hypot(b.x - f.target.x, b.y - f.target.y);
   const speed = Math.hypot(b.vx, b.vy);
-  // Interception: an opponent standing on the ball's path steals it.
-  for (const p of S.players) {
-    if (p.team === f.from.team) continue;
-    if (Math.hypot(p.x - b.x, p.y - b.y) < 16 && speed > 60) {
-      S.passFlight = null;
-      S.stats.passesLost = (S.stats.passesLost || 0) + 1;
-      takePossession(S, p, true);
-      S.momentum = Math.max(0, S.momentum - 25);
-      S.banner = { text: 'INTERCEPTED!', sub: 'Momentum -25', until: S.time + 1.2 };
-      return;
+  // Interception: an opponent standing on the ball's path steals it — but only
+  // MID-FLIGHT. Until the ball has travelled ~45px from the passer's foot
+  // (f.t > 0.12s), no interception: the pressers glued to the carrier would
+  // otherwise steal the pass at the source on its first frame, before it can
+  // leave the foot. A pass INTO traffic is still interceptable once it is out.
+  const travelled = Math.hypot(b.x - f.x0, b.y - f.y0);
+  if (f.t > 0.12 && travelled > 45) {
+    for (const p of S.players) {
+      if (p.team === f.from.team) continue;
+      if (Math.hypot(p.x - b.x, p.y - b.y) < 16 && speed > 60) {
+        S.passFlight = null;
+        S.stats.passesLost = (S.stats.passesLost || 0) + 1;
+        takePossession(S, p, true);
+        S.momentum = Math.max(0, S.momentum - 25);
+        S.banner = { text: 'INTERCEPTED!', sub: 'Momentum -25', until: S.time + 1.2 };
+        return;
+      }
     }
   }
   if (dTarget < 22 || speed < 40 || f.t > 1.4) {
